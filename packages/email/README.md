@@ -46,6 +46,18 @@ await send('forgotPassword', {
 });
 ```
 
+## Delivery providers
+
+`deliverEmail` picks the provider from the environment; the first match wins:
+
+| Variable | Provider |
+| --- | --- |
+| `RESEND_API_KEY` | Resend's HTTPS API, for hosts that block outbound SMTP |
+| `ZOHO_TOKEN` | Zoho ZeptoMail API |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | SMTP through nodemailer |
+
+`SMTP_SENDER` is the default From address for every provider. `EMAIL_REPLY_TO` sets a default reply-to for templates that don't set their own; without it, replies go to the From address.
+
 ## Email link URLs
 
 Email templates receive fully-built URLs in their `fields` — templates do **not** choose the host. Callers in `apps/api` (or other services) must build links before calling `enqueueTransactionalEmail` or `send`.

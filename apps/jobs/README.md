@@ -39,8 +39,8 @@ recovery (the user is waiting for a link to arrive in their inbox):
 - `onPasswordReset`
 - `verifyEmail` (sign-up + email-change)
 
-So **both processes need SMTP credentials**. They can point at the same SMTP
-server. Everything else (welcome, invites, newsfeed, course completion,
+So **both processes need email credentials**: the same `SMTP_*` values, or
+the same `RESEND_API_KEY` where outbound SMTP is blocked. Everything else (welcome, invites, newsfeed, course completion,
 payment requests, the public `/mail` route, submission notifications) goes
 through this worker.
 
@@ -89,7 +89,7 @@ ln -s ../api/.env .env
 ```
 
 Or copy `.env.example` and fill in the values. The bare minimum to boot is
-`REDIS_URL`. Add `DATABASE_URL` + `SMTP_*` for emails to actually send, and
+`REDIS_URL`. Add `DATABASE_URL` + `SMTP_*` (or `RESEND_API_KEY` plus `SMTP_SENDER`) for emails to actually send, and
 `OBJECT_STORAGE_*` for media jobs to read source video files.
 
 See [`.env.example`](./.env.example) for the full list with comments.

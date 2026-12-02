@@ -81,9 +81,9 @@ function extractProviderId(
 
   for (const response of responses) {
     const details = response.details as
-      | { messageId?: string; request_id?: string; data?: { request_id?: string } }
+      | { messageId?: string; id?: string; request_id?: string; data?: { request_id?: string } }
       | undefined;
-    const candidate = details?.messageId ?? details?.request_id ?? details?.data?.request_id;
+    const candidate = details?.messageId ?? details?.id ?? details?.request_id ?? details?.data?.request_id;
     if (candidate) {
       return { providerId: String(candidate) };
     }

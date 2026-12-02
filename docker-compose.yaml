@@ -142,6 +142,8 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_PORT: ${SMTP_PORT:-}
       SMTP_SENDER: ${SMTP_SENDER:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
       # Object storage (S3-compatible). Works with the bundled storage service, AWS S3, or Cloudflare R2
       # — for R2, point OBJECT_STORAGE_ENDPOINT at your R2 endpoint.
       OBJECT_STORAGE_ENDPOINT: ${OBJECT_STORAGE_ENDPOINT:-}
@@ -243,6 +245,8 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_SENDER: ${SMTP_SENDER:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
       # Transcription + OpenAI-backed agent runs.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       CIO_DEPLOYMENT_METHOD: ${CIO_DEPLOYMENT_METHOD:-}

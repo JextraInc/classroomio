@@ -1,9 +1,10 @@
 import * as z from 'zod';
 
-import { ZDeliverEmail, type TDeliverEmail } from '@cio/utils/validation/mail';
+import { ZDeliverEmail, type TDeliverEmail, type TEmailData } from '@cio/utils/validation/mail';
 import { env } from './config/env';
 import { sendWithZoho } from './utils/services/zeptomail';
 import { sendWithNodemailer } from './utils/services/nodemailer';
+import { sendWithResend } from './utils/services/resend';
 import type { EmailResponse, EmailId, EmailSchemaFor } from './utils/types';
 import type { DefineEmailConfig, EmailDefinition, EmailTemplate, SendConfig } from './core/types';
 import { EmailRegistry } from './core/registry';
@@ -112,7 +113,7 @@ export async function sendEmail<TEmailId extends EmailId>(
 }
 
 /**
- * Deliver raw email data via email service (Zoho or Nodemailer)
+ * Deliver raw email data via email service (Resend API, Zoho or Nodemailer SMTP)
  *
  * This is a low-level function that takes raw email data (to, subject, content, etc.)
  * and delivers it through the configured email service. Use sendEmail() for
@@ -123,6 +124,7 @@ export async function sendEmail<TEmailId extends EmailId>(
  */
 export const deliverEmail = async (args: TDeliverEmail): Promise<EmailResponse[]> => {
   const emailItems = ZDeliverEmail.parse(args);
+  const sendWithProvider = getEmailSender();
 
   const results = await Promise.all(
     emailItems.map(async (emailItem) => {
@@ -132,7 +134,7 @@ export const deliverEmail = async (args: TDeliverEmail): Promise<EmailResponse[]
           from: emailItem.from ?? EMAIL_FROM
         };
 
-        const res = env.ZOHO_TOKEN ? await sendWithZoho(emailPayload) : await sendWithNodemailer(emailPayload);
+        const res = await sendWithProvider(emailPayload);
 
         console.log('Email status', res);
         return res;
@@ -149,3 +151,11 @@ export const deliverEmail = async (args: TDeliverEmail): Promise<EmailResponse[]
 
   return results;
 };
+
+function getEmailSender(): (emailData: TEmailData) => Promise<EmailResponse> {
+  if (env.RESEND_API_KEY) return sendWithResend;
+
+  if (env.ZOHO_TOKEN) return sendWithZoho;
+
+  return sendWithNodemailer;
+}

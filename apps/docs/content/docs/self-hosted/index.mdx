@@ -39,15 +39,16 @@ Pick the path that matches where you want it to run.
 | [Coolify](/self-hosted/coolify)       | Running a PaaS on your own VPS, managing several apps alongside it.   |
 | [Dokploy](/self-hosted/dokploy)       | Running a Traefik-based PaaS on your own VPS, deployed from a pasted Compose file. |
 
-:::note[You need an SMTP provider]
-Signup verification, password resets, and invite emails all send over SMTP. Whichever option you
-pick, have mail credentials ready before you start.
+:::note[You need an email provider]
+Signup verification, password resets, and invite emails send over SMTP, or over Resend's HTTPS API
+on hosts that block outbound SMTP (such as Railway below Pro). Whichever option you pick, have mail
+credentials ready before you start.
 :::
 
 ## What you'll need
 
 - A **Postgres** database and a **Redis** instance (both are included in the Docker and Coolify compose files).
-- An **SMTP provider** for transactional email.
+- An **SMTP provider** for transactional email, or a [Resend API key](/self-hosted/configuration/email#hosts-that-block-smtp-use-the-resend-api) where SMTP is blocked.
 - Object storage (the bundled **SeaweedFS** or any S3-compatible service) if you want file and video uploads.
 - *Optional:* an **OpenAI API key** for transcription and AI course generation.
 

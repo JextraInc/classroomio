@@ -16,7 +16,7 @@ Prefer to follow along? This video walks through the whole deployment end to end
 ## Prerequisites
 
 - A **Railway account** (a paid plan is recommended, since the stack runs several always-on services).
-- An **SMTP provider** (or Zoho/ZeptoMail) for signup verification, password reset, and invite emails. See [SMTP Setup](#smtp-setup).
+- An **SMTP provider** (or Zoho/ZeptoMail) for signup verification, password reset, and invite emails. See [SMTP Setup](#smtp-setup). Railway blocks outbound SMTP on its Free, Trial, and Hobby plans, so on those use a [Resend API key](/self-hosted/configuration/email#hosts-that-block-smtp-use-the-resend-api) instead.
 - **External S3-compatible storage** (Cloudflare R2 or AWS S3) with three buckets: `videos`, `documents`, and a public `media`. See [Object storage & uploads](/self-hosted/configuration/storage#option-2-external-s3--cloudflare-r2).
 - *Optional:* a **custom domain** for the dashboard, an **OpenAI API key** (transcription + AI course generation), and Google OAuth / Unsplash keys.
 
@@ -63,7 +63,7 @@ The next three steps cover what **does** need input: `cio-jobs`, object storage,
 
 ### 3. Configure cio-jobs (SMTP)
 
-`cio-jobs` sends invites, notifications, verification, and password-reset emails, so it needs SMTP credentials. Fill these in:
+`cio-jobs` sends invites and notifications, and `cio-api` sends verification and password-reset emails, so both need email credentials. Fill these in on `cio-jobs`:
 
 - `SMTP_HOST`
 - `SMTP_PORT`
@@ -72,6 +72,14 @@ The next three steps cover what **does** need input: `cio-jobs`, object storage,
 - `SMTP_PASSWORD`
 
 ![Entering the SMTP variables on the cio-jobs service in the template](/docs/railway-03-jobs-smtp.webp)
+
+:::note[Railway blocks SMTP below Pro]
+Railway only allows outbound SMTP on the Pro plan and above. On Free, Trial, or Hobby, set
+`SMTP_SENDER` to an address on a domain you've verified in Resend and put placeholders in the other
+required SMTP fields. After deploying, add `RESEND_API_KEY` under **Variables** on both `cio-jobs`
+and `cio-api`, then redeploy them. Email then goes over Resend's HTTPS API, the SMTP connection
+values are ignored, and `SMTP_SENDER` stays the From address. See [Email](/self-hosted/configuration/email#hosts-that-block-smtp-use-the-resend-api).
+:::
 
 ### 4. Point cio-api and cio-jobs at external storage
 
@@ -93,7 +101,7 @@ The `cio-minio` service still appears on the template page. If it asks for `MINI
 
 ### 5. Configure cio-api
 
-On `cio-api`, set the SMTP host and any additional values you want. See the [Environment variable reference](#environment-variable-reference) below for the full list (object storage, auth secrets, dashboard origin, and more).
+On `cio-api`, set the same email values as on `cio-jobs`, plus any additional values you want. See the [Environment variable reference](#environment-variable-reference) below for the full list (object storage, auth secrets, dashboard origin, and more).
 
 ![Configuring the cio-api service variables in the template](/docs/railway-05-api-config.webp)
 ![Additional cio-api configuration options](/docs/railway-06-api-config-additional.webp)
@@ -137,7 +145,7 @@ Open the generated dashboard URL in a **new browser tab** and **sign up** to cre
 
 ## Environment variable reference
 
-You set these values **while configuring each service on the template page** (the configure steps above); you don't enter them again after deploying. Use this section as the reference for what each service's variables should be.
+You set these values **while configuring each service on the template page** (the configure steps above); you don't enter them again after deploying. `RESEND_API_KEY` and `EMAIL_REPLY_TO` are the exception: the template doesn't define them, so add them under each service's **Variables** after deploying. Use this section as the reference for what each service's variables should be.
 
 ### cio-api
 
@@ -163,6 +171,10 @@ SMTP_PORT=
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_SENDER=
+# Below Railway Pro (SMTP blocked): send over Resend's HTTPS API instead
+RESEND_API_KEY=
+# Optional reply-to for template emails that don't set their own
+EMAIL_REPLY_TO=
 
 # Optional uploaded-video transcription and OpenAI-backed AI course generation
 OPENAI_API_KEY=
@@ -215,6 +227,7 @@ OBJECT_STORAGE_MEDIA_PUBLIC_BASE_URL=https://<public media domain>
 
 # Email (worker sends invites, notifications, etc.)
 SMTP_HOST=  SMTP_PORT=  SMTP_USER=  SMTP_PASSWORD=  SMTP_SENDER=
+RESEND_API_KEY=  EMAIL_REPLY_TO=   # Resend API below Railway Pro; optional reply-to
 
 # Transcription + OpenAI-backed AI course generation
 OPENAI_API_KEY="${{cio-api.OPENAI_API_KEY}}"
@@ -243,7 +256,7 @@ A bundled SeaweedFS service for the Railway template is planned; see [Object sto
 
 ### SMTP Setup
 
-See [Configuration → Email (SMTP)](/self-hosted/configuration/email) for the SMTP variables and provider setup.
+See [Configuration → Email (SMTP)](/self-hosted/configuration/email) for the SMTP variables, provider setup, and the Resend API option for plans that block SMTP.
 
 ### SSO (Enterprise)
 

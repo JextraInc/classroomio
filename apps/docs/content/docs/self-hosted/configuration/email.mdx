@@ -1,11 +1,11 @@
 ---
 title: Email (SMTP)
-description: Configure SMTP so ClassroomIO can send signup verification, password reset, and invite emails.
+description: Configure SMTP or the Resend API so ClassroomIO can send signup verification, password reset, and invite emails.
 ---
 
 ClassroomIO sends transactional email (**signup verification, password resets, and invite emails**)
-over SMTP. Without it the app still runs, but it can't send any of those messages, so have mail
-credentials ready before you deploy.
+over SMTP, or over Resend's HTTPS API where SMTP is blocked. Without one of them the app still runs,
+but it can't send any of those messages, so have mail credentials ready before you deploy.
 
 ## Variables
 
@@ -15,21 +15,48 @@ credentials ready before you deploy.
 | `SMTP_PORT` | SMTP server port (commonly `587`) |
 | `SMTP_USER` | SMTP username |
 | `SMTP_PASSWORD` | SMTP password |
-| `SMTP_SENDER` | From address, e.g. `ClassroomIO <you@yourdomain.com>` |
+| `SMTP_SENDER` | From address. Use a bare address such as `you@yourdomain.com` |
 
 ```zsh title=".env"
 SMTP_HOST=smtp.yourprovider.com
 SMTP_PORT=587
 SMTP_USER=<smtp username>
 SMTP_PASSWORD=<smtp password>
-SMTP_SENDER=ClassroomIO <you@yourdomain.com>
+SMTP_SENDER=you@yourdomain.com
 ```
 
-:::note[Which services need SMTP]
-The **jobs** worker sends the mail, and the **api** reads the same values. On Docker they come from the
-single root `.env`; on Railway set them on `cio-jobs` (and `cio-api`); on Coolify they apply to the
-whole compose stack. The jobs worker won't send invites or notifications if SMTP is unset.
+Org-branded emails add their own display name to `SMTP_SENDER`, which is why it should be a bare
+address: an unquoted `Name <you@yourdomain.com>` value gives those emails a malformed From line.
+
+:::note[Which services need these values]
+The **api** sends signup-verification and password-reset emails itself, and the **jobs** worker sends
+invites and notifications, so both need these values. On Docker they come from the single root `.env`;
+on Railway set them on `cio-jobs` and `cio-api`; on Coolify they apply to the whole compose stack.
+Neither service sends email unless SMTP or `RESEND_API_KEY` is set.
 :::
+
+## Hosts that block SMTP: use the Resend API
+
+Some hosts block outbound SMTP. Railway, for example, only allows it on the Pro plan and above. On
+those hosts, send through [Resend](https://resend.com)'s HTTPS API instead by setting
+`RESEND_API_KEY` on the same services as the SMTP values.
+
+| Variable | Description |
+|----------|-------------|
+| `RESEND_API_KEY` | Resend API key (starts with `re_`). A sending-only key is enough. |
+
+When `RESEND_API_KEY` is set, every email goes through Resend's API and the SMTP connection values
+are ignored. `SMTP_SENDER` still sets the From address, and its domain must be verified in Resend.
+Set `SMTP_SENDER` even when you only use Resend: without it, mail goes out from
+`notify@mail.classroomio.com`, which isn't verified in your Resend account.
+
+## Reply-to address
+
+| Variable | Description |
+|----------|-------------|
+| `EMAIL_REPLY_TO` | Optional default reply-to for email templates that don't set their own, e.g. `help@yourdomain.com`. Set it on the same services as the SMTP values. |
+
+When it's unset, those emails carry no reply-to address, so replies go to the From address.
 
 ## Providers
 
