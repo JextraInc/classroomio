@@ -1,7 +1,7 @@
 <script lang="ts">
   import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
 
-  import { PublicCoursePoweredBy } from '@cio/ui/custom/public-course';
+  import { PublicCoursePoweredBy, SourceCodeLink } from '@cio/ui/custom/public-course';
   import { TENANT_ROOT_DOMAIN } from '@cio/utils/constants/domains';
   import { t } from '$lib/utils/functions/translations';
   import { currentOrg, isFreePlan } from '$lib/utils/store/org';
@@ -43,6 +43,9 @@
     align={showOnlyLogo ? 'center' : 'start'}
     class={className}
   />
+  {#if !showOnlyLogo}
+    <SourceCodeLink class="px-3" />
+  {/if}
 {:else if $isFreePlan}
   <a
     href={`https://classroomio.com?utm_source=${$currentOrg.siteName}.${TENANT_ROOT_DOMAIN}`}

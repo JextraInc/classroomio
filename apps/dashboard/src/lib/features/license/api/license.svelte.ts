@@ -26,6 +26,10 @@ class LicenseApi {
   }
 
   hasAccess(feature: LicenseFeatureId): boolean {
+    // Jextra: this build never sends analytics to ClassroomIO (PostHog, Umami, Senja),
+    // so it acts as if the "no-tracking" feature is on, even before an account loads.
+    if (feature === 'no-tracking') return true;
+
     return this.features.includes(feature);
   }
 

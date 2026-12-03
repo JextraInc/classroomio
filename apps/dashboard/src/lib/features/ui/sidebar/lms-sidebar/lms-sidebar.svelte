@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Sidebar from '@cio/ui/base/sidebar';
+  import { SourceCodeLink } from '@cio/ui/custom/public-course';
   import { profile } from '$lib/utils/store/user';
   import { orgs } from '$lib/utils/store/org';
 
@@ -25,6 +26,7 @@
 
     <Sidebar.Footer class="gap-4!">
       <SidebarFooterMenu />
+      <SourceCodeLink class="ui:group-data-[collapsible=icon]:hidden px-2" />
     </Sidebar.Footer>
 
     <Sidebar.Rail />

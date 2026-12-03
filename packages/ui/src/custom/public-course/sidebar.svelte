@@ -7,6 +7,7 @@
   import { cn } from '../../tools';
   import PoweredBy from './powered-by.svelte';
   import SidebarRow from './sidebar-row.svelte';
+  import SourceCodeLink from './source-code-link.svelte';
   import type { PublicCourseSidebarItem, PublicCourseSidebarSection } from './types';
 
   interface Props {
@@ -165,4 +166,5 @@
   {#if showPoweredBy}
     <PoweredBy {courseSlug} {orgSlug} label={poweredByLabel} brand={poweredByBrand} />
   {/if}
+  <SourceCodeLink class="ui:block ui:px-3 ui:pt-1 ui:pb-3 ui:text-center" />
 </div>

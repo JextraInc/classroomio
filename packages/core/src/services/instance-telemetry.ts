@@ -18,7 +18,8 @@ function getDeploymentMethod(): string {
 
 export async function sendInstanceTelemetry(): Promise<InstanceTelemetryResult> {
   if (env.PUBLIC_IS_SELFHOSTED !== 'true') return { sent: false, reason: 'not-selfhosted' };
-  if (env.CIO_TELEMETRY_DISABLED === 'true') return { sent: false, reason: 'disabled' };
+  // Jextra: the usage ping to ClassroomIO stays off unless CIO_TELEMETRY_DISABLED is set to "false".
+  if (env.CIO_TELEMETRY_DISABLED !== 'false') return { sent: false, reason: 'disabled' };
 
   const hasLicenseKey = !!env.LICENSE_KEY?.trim();
   if (hasLicenseKey) {

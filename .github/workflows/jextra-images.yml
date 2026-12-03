@@ -1,0 +1,70 @@
+name: Jextra images
+
+# Builds the API, dashboard and jobs images from the jextra branch (ClassroomIO with
+# its analytics removed, see JEXTRA.md) and pushes them to GitHub's container registry.
+# Jextra's course on Railway runs the sha- tags.
+on:
+  push:
+    branches:
+      - jextra
+  workflow_dispatch:
+
+concurrency:
+  group: jextra-images-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            dockerfile: ./docker/Dockerfile.api
+          - name: dashboard
+            dockerfile: ./docker/Dockerfile.dashboard
+          - name: jobs
+            dockerfile: ./docker/Dockerfile.jobs
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub's container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/jextrainc/classroomio-${{ matrix.name }}
+          flavor: latest=false
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=jextra
+
+      - name: Build and push ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            CIO_VERSION=1.0.1-jextra
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          platforms: linux/amd64

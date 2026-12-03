@@ -22,7 +22,8 @@ export type TServerEvent = {
 };
 
 export function isServerEventsEnabled(): boolean {
-  return env.NODE_ENV === 'production';
+  // Jextra: never send product events to ClassroomIO's PostHog.
+  return false;
 }
 
 /** Only a self-hosted license can turn tracking off; a key that can't be verified also stops it. */

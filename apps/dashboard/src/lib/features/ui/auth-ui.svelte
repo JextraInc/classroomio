@@ -14,6 +14,7 @@
   import { preventDefault } from '$lib/utils/functions/svelte';
   import { ROUTE } from '$lib/utils/constants/routes';
   import { BrandWash, MachineTrainingLine } from '@cio/ui/custom/animation';
+  import { SourceCodeLink } from '@cio/ui/custom/public-course';
 
   interface Props {
     isLogin?: boolean;
@@ -168,5 +169,8 @@
         </Card.Footer>
       {/if}
     </Card.Root>
+    <p class="mt-3 text-center">
+      <SourceCodeLink />
+    </p>
   </div>
 </div>

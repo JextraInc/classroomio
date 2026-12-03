@@ -28,6 +28,9 @@ async function fetchLicenseFromApi(): Promise<LicenseStatus> {
   const url = 'https://enterprise-api.classroomio.dev';
   const key = env.LICENSE_KEY?.trim();
 
+  // Jextra: without a key there is nothing to verify, so don't contact ClassroomIO.
+  if (!key) return { valid: false, features: [] };
+
   try {
     const response = await fetch(url, {
       method: 'POST',
