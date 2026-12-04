@@ -12,6 +12,7 @@ export const forgotPasswordEmail = defineEmail({
     link: z.url()
   }),
   render: (fields) => {
+    // Jextra: replies reach our inbox (EMAIL_REPLY_TO), so the PS no longer sends people to ClassroomIO's help address.
     const content = `Hello ${fields.name},
     <p>You are receiving this email because you have requested a password reset for your ClassroomIO account.</p>
     <p>Please click the button below to reset your password:</p>
@@ -20,7 +21,7 @@ export const forgotPasswordEmail = defineEmail({
       <a class="button" href="${fields.link}">Reset my password</a>
     </div>
 
-    <p>PS: If you did not initiate this request, reply to this email or write to help@classroomio.com so we can look into a possible attempt to breach your account.</p>
+    <p>PS: If you did not initiate this request, reply to this email so we can look into a possible attempt to breach your account.</p>
     `;
 
     return getDefaultTemplate(content);

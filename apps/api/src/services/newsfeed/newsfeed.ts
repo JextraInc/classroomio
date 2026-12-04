@@ -1,6 +1,6 @@
 import { AppError, ErrorCodes } from '@api/utils/errors';
 import { sanitizeHtml } from '@cio/core/utils/sanitize-html';
-import { TENANT_ROOT_DOMAIN } from '@cio/utils/constants/domains';
+import { getDashboardBaseUrl } from '@cio/core/config/dashboard-url';
 import type { TCourseNewsfeed, TNewCourseNewsfeed, TNewCourseNewsfeedComment } from '@cio/db/types';
 import type { TNewsfeedCreate, TNewsfeedUpdate } from '@cio/utils/validation/newsfeed';
 import {
@@ -423,13 +423,13 @@ async function sendNewsfeedPostEmail(feedId: string, authorId: string) {
     }
 
     const orgName = feedData.organization?.name || 'ClassroomIO';
-    const orgSiteName = feedData.organization?.siteName || 'app';
     const branding = buildEmailBranding({
       name: feedData.organization?.name,
       avatarUrl: feedData.organization?.avatarUrl,
       theme: feedData.organization?.theme
     });
-    const postLink = `https://${orgSiteName}.${TENANT_ROOT_DOMAIN}/courses/${feedData.courseId}?feedId=${feedData.feedId}`;
+    // Jextra: link to our own course site (DASHBOARD_ORIGIN), as other student emails do, not ClassroomIO's cloud.
+    const postLink = `${getDashboardBaseUrl(feedData.organization)}/courses/${feedData.courseId}?feedId=${feedData.feedId}`;
 
     const recipients = feedData.courseMembers
       .map((member) => member.email)
@@ -448,7 +448,8 @@ async function sendNewsfeedPostEmail(feedId: string, authorId: string) {
         branding
       },
       from: buildEmailFromName(`${orgName} - ClassroomIO`),
-      replyTo: feedData.author?.email || 'noreply@classroomio.com',
+      // Jextra: without the author's address, replies go to EMAIL_REPLY_TO, not ClassroomIO's noreply.
+      replyTo: feedData.author?.email || undefined,
       idempotencyKey: `newsfeed:post:${feedId}`,
       preference: { organizationId: feedData.organization.id }
     });
@@ -478,13 +479,13 @@ async function sendNewsfeedCommentEmail(feedId: string, commentContent: string, 
     }
 
     const orgName = feedData.organization?.name || 'ClassroomIO';
-    const orgSiteName = feedData.organization?.siteName || 'app';
     const branding = buildEmailBranding({
       name: feedData.organization?.name,
       avatarUrl: feedData.organization?.avatarUrl,
       theme: feedData.organization?.theme
     });
-    const postLink = `https://${orgSiteName}.${TENANT_ROOT_DOMAIN}/courses/${feedData.courseId}?feedId=${feedData.feedId}`;
+    // Jextra: link to our own course site (DASHBOARD_ORIGIN), as other student emails do, not ClassroomIO's cloud.
+    const postLink = `${getDashboardBaseUrl(feedData.organization)}/courses/${feedData.courseId}?feedId=${feedData.feedId}`;
 
     await enqueueTransactionalEmail('newsfeedComment', {
       to: feedData.author.email,
@@ -496,7 +497,7 @@ async function sendNewsfeedCommentEmail(feedId: string, commentContent: string, 
         branding
       },
       from: buildEmailFromName(`${orgName} - ClassroomIO`),
-      replyTo: 'noreply@classroomio.com',
+      // Jextra: no reply-to of its own, so replies go to EMAIL_REPLY_TO, not ClassroomIO's noreply.
       preference: { organizationId: feedData.organization.id }
     });
   } catch (error) {

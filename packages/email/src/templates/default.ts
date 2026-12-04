@@ -2,7 +2,13 @@ import type { EmailBranding } from '../core/branding';
 import type { EmailLocale, StudentEmailLocaleCopy } from '@cio/utils/email';
 
 const DEFAULT_BUTTON_COLOR = '#1D4EE2';
-const CLASSROOMIO_LOGO = 'https://brand.cdn.clsrio.com/cio-bg-transparent.png';
+// Jextra: emails without an organization's branding show our school's name instead of ClassroomIO's
+// logo (which loaded from ClassroomIO's CDN), and every footer links to Jextra's site and to the
+// privacy policy that covers the course, instead of ClassroomIO's site, terms and privacy policy.
+const DEFAULT_SENDER_NAME = 'Jextra School';
+const FOOTER_OWNER = 'Jextra Inc.';
+const FOOTER_WEBSITE_URL = 'https://www.jextra.com';
+const FOOTER_PRIVACY_URL = 'https://www.jextra.com/privacy';
 const DEFAULT_FOOTER_COPY: StudentEmailLocaleCopy['footer'] = {
   rightsReserved: 'All rights reserved.',
   website: 'Website',
@@ -29,9 +35,7 @@ function buildMasthead(branding: EmailBranding): string {
     return `<span style="font-size:18px;font-weight:600;color:#111827;">${orgName}</span>`;
   }
 
-  return `<a href="https://classroomio.com" target="_blank">
-        <img src="${CLASSROOMIO_LOGO}" alt="ClassroomIO" width="130" style="width:130px;height:auto;display:block;" />
-      </a>`;
+  return `<span style="font-size:18px;font-weight:600;color:#111827;">${DEFAULT_SENDER_NAME}</span>`;
 }
 
 export const getDefaultTemplate = (
@@ -160,13 +164,11 @@ export const getDefaultTemplate = (
       color:#94a3b8;
       padding:24px 30px;
       border-top:1px solid #f0f0f0;">
-      ClassroomIO ${new Date().getFullYear()}. ${footerCopy.rightsReserved}
+      &copy; ${new Date().getFullYear()} ${FOOTER_OWNER} ${footerCopy.rightsReserved}
       <br />
-      <a href="https://classroomio.com" style="color:#94a3b8;text-decoration:none;">${footerCopy.website}</a>
+      <a href="${FOOTER_WEBSITE_URL}" style="color:#94a3b8;text-decoration:none;">${footerCopy.website}</a>
       &nbsp;&middot;&nbsp;
-      <a href="https://classroomio.com/tos" style="color:#94a3b8;text-decoration:none;">${footerCopy.terms}</a>
-      &nbsp;&middot;&nbsp;
-      <a href="https://classroomio.com/privacy" style="color:#94a3b8;text-decoration:none;">${footerCopy.privacy}</a>
+      <a href="${FOOTER_PRIVACY_URL}" style="color:#94a3b8;text-decoration:none;">${footerCopy.privacy}</a>
     </div>
   </div>
 </body>
