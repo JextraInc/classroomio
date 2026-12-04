@@ -12,7 +12,7 @@ Email (`feat(email): add Resend HTTPS API delivery...`):
 Emails point at Jextra, not ClassroomIO. These changes are also marked with `Jextra:` comments.
 
 - Every email's footer links to jextra.com and its privacy policy, which covers the course, instead of ClassroomIO's website, terms and privacy policy.
-- Emails without an organization's branding, such as password resets and email verification, show "Jextra School" at the top instead of ClassroomIO's logo, which loaded from ClassroomIO's CDN.
+- Emails without an organization's branding, such as the password-reset emails, show "Jextra School" at the top instead of ClassroomIO's logo, which loaded from ClassroomIO's CDN.
 - The password-reset email asks people to reply rather than write to ClassroomIO's help address.
 - Newsfeed emails link to the post on our course site (`DASHBOARD_ORIGIN`), as other student emails do, instead of `<site>.myclassroomio.com`, and their replies go to `EMAIL_REPLY_TO` instead of ClassroomIO's noreply address when they don't go to the post's author.
 - Content reports are emailed to `MODERATION_EMAIL`, which is set on `cio-api`; without it they would go to ClassroomIO's help inbox.
